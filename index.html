@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freefall v0.6.0 — 1:1 Windows Self-Signed MSI &amp; Trust Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Self-contained decorative SVG grid pattern -->
+  <svg class="bg-pattern" aria-hidden="true" width="100%" height="100%">
+    <defs>
+      <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="1" />
+        <circle cx="0" cy="0" r="1.5" fill="#38bdf8" fill-opacity="0.35" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+  </svg>
+
+  <main class="container">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge accent">Freefall v0.6.0</span>
+        <span class="badge ok">1:1 Upstream Source</span>
+        <span class="badge">Self-Signed Windows x64 MSI</span>
+        <span class="badge warn">Zero Secrets in Repo</span>
+      </div>
+      <h1>Freefall v0.6.0 — Windows Self-Signed MSI &amp; Trust Guide</h1>
+      <p class="subtitle">
+        A strict 1:1 Windows build of upstream <code>walidboulanouar/freefall</code> at tag
+        <code>v0.6.0</code> (commit <code>fa158a3</code>). Zero upstream code, UI, or feature
+        changes—only Authenticode MSI signing, the public <code>.cer</code> root certificate, and
+        the Windows trust guide.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Upstream Tag &amp; Commit</div>
+          <div class="meta-value">v0.6.0 · fa158a33c32015ba89e0bc81e23e38678ca09824</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Certificate Subject / Publisher</div>
+          <div class="meta-value">CN=Freefall Community Windows Build (Self-Signed)</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Public Certificate File</div>
+          <div class="meta-value">Freefall-v0.6.0-SelfSigned-Root.cer</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Windows Installer Asset</div>
+          <div class="meta-value">Freefall-windows-x64.msi (~31 MB)</div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <strong>Build Host Note (Linux Sandbox):</strong> This portal and the complete Windows CI
+        &amp; signing kit (<code>kit/</code>) were built in a Linux sandbox without Windows
+        <code>signtool.exe</code>, WiX 5, or <code>gh</code> authentication. Push the
+        <code>kit/</code> files to your new public repository under
+        <code>Code-Manager-Factory-Apps</code> to run the <code>windows-latest</code> workflow and
+        publish the signed <code>.msi</code> + <code>.cer</code> release assets.
+      </div>
+    </header>
+
+    <!-- Section 1: One-Page Plain-Steps Trust Guide -->
+    <section class="section" aria-labelledby="trust-guide-heading">
+      <div class="section-header">
+        <h2 id="trust-guide-heading">One-Page Windows Trust &amp; Install Guide</h2>
+        <div class="tabs" role="tablist" aria-label="Certificate install method">
+          <button class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="gui">
+            Windows GUI Steps
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ps">
+            PowerShell 7 (Admin)
+          </button>
+        </div>
+      </div>
+
+      <p class="subtitle">
+        Because the MSI is signed with a self-signed certificate rather than a paid commercial CA,
+        Windows requires you to trust <code>Freefall-v0.6.0-SelfSigned-Root.cer</code> once on your
+        PC before running <code>Freefall-windows-x64.msi</code>.
+      </p>
+
+      <div class="tab-panel active" data-panel="gui" role="tabpanel">
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>Download both release assets</h3>
+              <p>
+                Download <code>Freefall-windows-x64.msi</code> and
+                <code>Freefall-v0.6.0-SelfSigned-Root.cer</code> from the GitHub Release into your
+                <code>Downloads</code> folder.
+              </p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>Install the certificate into Trusted Root Certification Authorities</h3>
+              <p>
+                Double-click <code>Freefall-v0.6.0-SelfSigned-Root.cer</code> → click
+                <strong>Install Certificate...</strong> → choose <strong>Local Machine</strong> →
+                approve UAC → choose <strong>Place all certificates in the following store</strong> →
+                <strong>Browse...</strong> → select
+                <strong>Trusted Root Certification Authorities</strong> → <strong>OK</strong> →
+                <strong>Next</strong> → <strong>Finish</strong>.
+              </p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>Run the MSI installer</h3>
+              <p>
+                Double-click <code>Freefall-windows-x64.msi</code>. Windows Installer now displays
+                <strong>Freefall Community Windows Build (Self-Signed)</strong> as the verified
+                publisher instead of <em>Unknown publisher</em>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="ps" role="tabpanel">
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>Import the public .cer into LocalMachine\Root (Run PowerShell as Administrator)</h3>
+              <div class="code-wrap">
+                <div class="code-bar">
+                  <span>PowerShell (Admin)</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-import">Copy</button>
+                </div>
+                <pre><code id="cmd-import">Import-Certificate -FilePath "$HOME\Downloads\Freefall-v0.6.0-SelfSigned-Root.cer" -CertStoreLocation "Cert:\LocalMachine\Root"</code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>Verify Authenticode signature reports Valid</h3>
+              <div class="code-wrap">
+                <div class="code-bar">
+                  <span>PowerShell</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-verify">Copy</button>
+                </div>
+                <pre><code id="cmd-verify">Get-AuthenticodeSignature "$HOME\Downloads\Freefall-windows-x64.msi" | Format-List Status, StatusMessage, @{N="Subject";E={$_.SignerCertificate.Subject}}, @{N="Thumbprint";E={$_.SignerCertificate.Thumbprint}}</code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>Install Freefall v0.6.0</h3>
+              <div class="code-wrap">
+                <div class="code-bar">
+                  <span>PowerShell</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-install">Copy</button>
+                </div>
+                <pre><code id="cmd-install">msiexec /i "$HOME\Downloads\Freefall-windows-x64.msi"</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Expected SmartScreen &amp; Scope Behavior:</strong>
+        <ul>
+          <li>
+            <strong>SmartScreen may still show a warning:</strong> Trusting the <code>.cer</code>
+            resolves the Authenticode <em>Unknown publisher</em> / untrusted-root error, but
+            Windows Defender SmartScreen evaluates Microsoft cloud reputation independently. If
+            SmartScreen shows <em>"Windows protected your PC"</em>, click
+            <strong>More info</strong> → <strong>Run anyway</strong>.
+          </li>
+          <li>
+            <strong>Per-PC trust only:</strong> This signature is valid <strong>only on Windows PCs
+            where <code>Freefall-v0.6.0-SelfSigned-Root.cer</code> is installed</strong> in
+            <em>Trusted Root Certification Authorities</em>.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 2: Expected Get-AuthenticodeSignature Transition -->
+    <section class="section" aria-labelledby="sig-heading">
+      <h2 id="sig-heading">Expected Signature Verification (Before vs. After Root Trust)</h2>
+      <p class="subtitle">
+        The CI workflow runs <code>scripts/sign-msi.ps1 -VerifyTrustInRunner</code> on
+        <code>windows-latest</code> to assert this exact transition before publishing the release:
+      </p>
+      <div class="sim-grid">
+        <div class="sim-card before">
+          <span class="status-pill bad">Before Installing .cer · UnknownError</span>
+          <p class="subtitle">
+            Windows sees the embedded signature on <code>Freefall-windows-x64.msi</code>, but its
+            self-signed root is not yet in <code>Cert:\LocalMachine\Root</code>.
+          </p>
+          <div class="code-wrap">
+            <pre><code>Status        : UnknownError
+StatusMessage : A certificate chain processed, but terminated in a root
+                certificate which is not trusted by the trust provider.
+Signer        : CN=Freefall Community Windows Build (Self-Signed)</code></pre>
+          </div>
+        </div>
+        <div class="sim-card after">
+          <span class="status-pill good">After Installing .cer · Valid</span>
+          <p class="subtitle">
+            Once <code>Freefall-v0.6.0-SelfSigned-Root.cer</code> is in
+            <strong>Trusted Root Certification Authorities</strong>, Authenticode validates the
+            chain cleanly.
+          </p>
+          <div class="code-wrap">
+            <pre><code>Status        : Valid
+StatusMessage : Signature verified.
+Signer        : CN=Freefall Community Windows Build (Self-Signed)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 1:1 Upstream Pipeline & Signing Scope -->
+    <section class="section" aria-labelledby="pipeline-heading">
+      <h2 id="pipeline-heading">1:1 Upstream Build &amp; Secret Hygiene</h2>
+      <p class="subtitle">
+        The Windows runner executes upstream's <code>clients/windows/packaging/build-msi.ps1</code>
+        unmodified, preserving every binary, Python 3.13.17 embeddable runtime, and WiX 5.0.2
+        table.
+      </p>
+      <div class="pipeline">
+        <div class="pipe-stage">
+          <div class="tag">01 · CLIENT (RUST 1.98.1)</div>
+          <h3>freefall-windows.exe</h3>
+          <p>
+            <code>cargo build --locked --release</code> with <code>+crt-static</code> and remapped
+            paths; verified by <code>check_msi.py imports</code>.
+          </p>
+        </div>
+        <div class="pipe-stage">
+          <div class="tag">02 · EMBEDDABLE PYTHON</div>
+          <h3>Python 3.13.17 (PSF)</h3>
+          <p>
+            Pinned SHA-256 <code>python-3.13.17-embed-amd64.zip</code> with PSF &amp; Microsoft
+            signatures verified before staging.
+          </p>
+        </div>
+        <div class="pipe-stage">
+          <div class="tag">03 · WIX 5.0.2 + CHECKS</div>
+          <h3>Unmodified MSI</h3>
+          <p>
+            Packaged with <code>Freefall.wxs</code>, checked by <code>check_msi.py tables</code>
+            and installed/uninstalled via <code>check-msi.ps1</code>.
+          </p>
+        </div>
+        <div class="pipe-stage">
+          <div class="tag">04 · MSI-ONLY SIGNING</div>
+          <h3>signtool + Scrub</h3>
+          <p>
+            Signs only the MSI (preserving <code>check_msi.py launchers</code> SHA-256 on
+            <code>t64.exe</code>), exports <code>.cer</code>, and scrubs <code>.pfx</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <strong>Zero Private Keys Published:</strong> The <code>.pfx</code> / private key is either
+        read from GitHub Actions Secrets (<code>SIGNING_CERT_PFX_B64</code>,
+        <code>SIGNING_CERT_PASSWORD</code>) or generated ephemerally in
+        <code>Cert:\CurrentUser\My</code> and deleted in a <code>finally</code> block. The
+        workflow also fails if any <code>.pfx</code>, <code>.p12</code>, <code>.key</code>, or
+        <code>.pem</code> exists in <code>dist/</code>.
+      </div>
+    </section>
+
+    <!-- Section 4: Ready-to-Push Windows CI & Release Kit -->
+    <section class="section" aria-labelledby="kit-heading">
+      <h2 id="kit-heading">Windows Runner CI &amp; Release Kit (<code>kit/</code>)</h2>
+      <p class="subtitle">
+        Copy the <code>kit/</code> directory into your new public repository under
+        <code>Code-Manager-Factory-Apps</code> and trigger the GitHub Actions workflow on
+        <code>windows-latest</code>.
+      </p>
+
+      <div class="kit-list" role="group" aria-label="Kit files">
+        <button class="kit-btn active" type="button" data-kit-path="kit/.github/workflows/build-self-signed-msi.yml" data-kit-label=".github/workflows/build-self-signed-msi.yml">
+          <span class="fname">.github/workflows/build-self-signed-msi.yml</span>
+          <span class="fdesc">Windows runner build, check_msi, sign, &amp; GitHub Release</span>
+        </button>
+        <button class="kit-btn" type="button" data-kit-path="kit/scripts/sign-msi.ps1" data-kit-label="scripts/sign-msi.ps1">
+          <span class="fname">scripts/sign-msi.ps1</span>
+          <span class="fdesc">Self-signed cert, signtool, .cer export, &amp; .pfx scrub</span>
+        </button>
+        <button class="kit-btn" type="button" data-kit-path="kit/TRUST-GUIDE.md" data-kit-label="TRUST-GUIDE.md">
+          <span class="fname">TRUST-GUIDE.md</span>
+          <span class="fdesc">One-page plain-steps Windows install &amp; trust guide</span>
+        </button>
+        <button class="kit-btn" type="button" data-kit-path="kit/README.md" data-kit-label="README.md">
+          <span class="fname">README.md</span>
+          <span class="fdesc">Wrapper repository README for Code-Manager-Factory-Apps</span>
+        </button>
+      </div>
+
+      <div class="kit-actions">
+        <a id="kit-download-link" class="link-btn" href="kit/.github/workflows/build-self-signed-msi.yml" download="build-self-signed-msi.yml">
+          Open / Download Selected File
+        </a>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span id="kit-preview-label">.github/workflows/build-self-signed-msi.yml</span>
+          <button class="copy-btn" type="button" data-copy-target="kit-preview-code">Copy</button>
+        </div>
+        <pre><code id="kit-preview-code">Loading...</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      Freefall v0.6.0 (<code>fa158a3</code>) · Self-Signed Windows MSI Distribution &amp; Trust Guide
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
